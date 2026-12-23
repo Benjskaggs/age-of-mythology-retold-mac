@@ -1,0 +1,51 @@
+# How it works
+
+## The layers
+
+| Layer | What it does |
+|---|---|
+| Rosetta 2 | Runs Intel code on Apple chips. `ROSETTA_ADVERTISE_AVX=1` tells the game that AVX instructions are available, which it wants |
+| Wine 11 (Sikarugir build `WS12WineSikarugir11.0_1`) | Translates Windows system calls to macOS |
+| D3DMetal 4.0 beta 4 (Apple, from Sikarugir's `Template-1.0.31`) | Translates DirectX 12 graphics to Metal |
+| The bottle (`~/Games/Retold/bottle`) | A folder that acts as the Windows C: drive. Windows Steam and the game live here |
+| `launch-retold.sh` and `fix/` | Our part: settings, fixes and the launcher |
+
+## What we had to fix
+
+**1. Wine 11 would not start any program.** This engine stops every program it starts unless `SikarugirAppWine11=1` is set. Sikarugir's own app normally sets it; our launcher does it instead.
+
+**2. The game crashed at startup, and later closed itself after 2 to 3 minutes.** Both had the same cause. The game opens its own files with paths like `\??\GLOBALROOT\??\C:\...`. Windows understands that prefix, but this Wine does not and answers "file not found". First that crashed the game. Then it made the game's signature check on its own files fail, so the game quit with exit code 200 and no error message.
+
+`fix/rosetta_nx_fix.c` is a small library loaded into Wine that drops the prefix, so Wine finds the file. The files are the real, unmodified ones, and the game's own checks still run. Nothing is skipped or switched off.
+
+**3. "Unknown GPU Vendor" warning.** The game doesn't recognise the Mac's graphics chip, so D3DMetal presents itself as an AMD Radeon VII (`D3DM_VENDOR_ID`, `D3DM_DEVICE_ID`). The game also reads the GPU from the Windows registry, where Wine keeps writing the real Apple IDs. `gpu_sync` in the launcher keeps the two the same while the game starts.
+
+**4. Opening the app did nothing.** A second `-applaunch` to a Steam that is already running is ignored, and leftover Wine processes block the next start. So the launcher stops everything first, starts Steam and the game fresh, and shuts them down after you quit.
+
+**5. The game opened behind other windows.** macOS only lets the active app pass focus to another one. `fix/front.swift` waits for the game window and hands focus over.
+
+**6. Steam Service Error.** Steam's background service has to be registered in the bottle once: `steamservice.exe /install`. `setup.sh` does that.
+
+## Not solved, or not certain
+
+- **Stutter.** There was a regular stutter, about once a second. The run where it was gone had the library's frame timer switched on, so the launcher keeps it on (`NXFIX_FRAMES`, `NXFIX_STATS`, writing to `/dev/null`). Why that would help is unknown, and it may be a coincidence. D3DMetal 3.0 made no difference.
+- **The notch.** Making Wine report a shorter screen put mouse clicks 40 points off. Asking macOS to fit the game below the camera (`experiments/notch_fix.m`) was dropped because the game kept closing. That may really have been problem 2, which was not fully fixed yet, so it could be worth another try.
+
+## Tried and dropped
+
+- Sikarugir Wine 10 (`WS12WineSikarugir10.0_8`) and the Game Porting Toolkit's own Wine: Steam or the game crashed.
+- Starting Wine through `/usr/bin/timeout`, `nohup` and similar system tools: macOS removes the `DYLD_*` settings when it runs them, which silently switches our fix off.
+
+## Building the fixes by hand
+
+`setup.sh` does this for you.
+
+```bash
+clang -arch x86_64 -O2 -dynamiclib -o rosetta_nx_fix.dylib fix/rosetta_nx_fix.c -lobjc
+```
+
+```bash
+swiftc -O -o front fix/front.swift
+```
+
+For troubleshooting, set `NXFIX_DEBUG=1`, or `NXFIX_FRAMES` / `NXFIX_STATS` to a file path, before running `launch-retold.sh`.

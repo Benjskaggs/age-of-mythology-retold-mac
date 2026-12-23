@@ -1,0 +1,8 @@
+.DS_Store
+*.dylib
+/fix/front
+*.log
+# never commit an installed copy: the bottle holds the game and your Steam/Xbox sign-in
+/bottle/
+/engine/
+/downloads/
