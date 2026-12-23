@@ -86,11 +86,12 @@ install_engine() {
 install_fixes() {
   step "Building the fixes and copying the launcher"
   mkdir -p "$ROOT/fix" "$ROOT/scripts"
-  cp "$REPO/fix/rosetta_nx_fix.c" "$REPO/fix/front.swift" "$ROOT/fix/"
+  cp "$REPO/fix/rosetta_nx_fix.c" "$REPO/fix/front.swift" "$REPO/fix/notch.swift" "$ROOT/fix/"
   cp "$REPO/scripts/make-app.sh" "$REPO/scripts/make_icon.swift" "$ROOT/scripts/"
   clang -arch x86_64 -O2 -dynamiclib -o "$ROOT/fix/rosetta_nx_fix.dylib" "$ROOT/fix/rosetta_nx_fix.c" -lobjc
   codesign --force -s - "$ROOT/fix/rosetta_nx_fix.dylib" 2>/dev/null
   swiftc -O -o "$ROOT/fix/front" "$ROOT/fix/front.swift"
+  swiftc -O -o "$ROOT/fix/notch" "$ROOT/fix/notch.swift"
   if [[ -f "$ROOT/launch-retold.sh" ]] && ! cmp -s "$REPO/launch-retold.sh" "$ROOT/launch-retold.sh"; then
     cp "$ROOT/launch-retold.sh" "$ROOT/launch-retold.sh.bak-$(date +%Y%m%d-%H%M%S)"
   fi

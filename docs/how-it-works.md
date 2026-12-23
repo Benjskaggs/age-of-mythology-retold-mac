@@ -26,10 +26,13 @@
 
 **6. Steam Service Error.** Steam's background service has to be registered in the bottle once: `steamservice.exe /install`. `setup.sh` does that.
 
+**7. The camera notch covered the top of the game.** On a MacBook with a notch, macOS has two shapes of each screen size: one that runs up both sides of the camera, and a slightly shorter one that starts below it. `fix/notch.swift` switches to the short one before Wine starts, for example from 1512x993 to 1501x938, and macOS puts the old one back when the helper exits. The game just sees a normal screen.
+
+Two earlier attempts failed. Making Wine report a shorter screen put mouse clicks 40 points off. Asking macOS to fit the game below the camera (`experiments/notch_fix.m`) was dropped because the game kept closing, although that may really have been problem 2.
+
 ## Not solved, or not certain
 
 - **Stutter.** There was a regular stutter, about once a second. The run where it was gone had the library's frame timer switched on, so the launcher keeps it on (`NXFIX_FRAMES`, `NXFIX_STATS`, writing to `/dev/null`). Why that would help is unknown, and it may be a coincidence. D3DMetal 3.0 made no difference.
-- **The notch.** Making Wine report a shorter screen put mouse clicks 40 points off. Asking macOS to fit the game below the camera (`experiments/notch_fix.m`) was dropped because the game kept closing. That may really have been problem 2, which was not fully fixed yet, so it could be worth another try.
 
 ## Tried and dropped
 

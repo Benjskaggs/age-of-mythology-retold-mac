@@ -6,7 +6,7 @@
 // macOS then fits the whole app below the notch and maps the mouse to match.
 // Set RETOLD_NOTCH=0 to disable.
 //
-// NOT USED: the game kept closing itself with this loaded. See docs/how-it-works.md.
+// NOT USED: the game kept closing itself with this loaded. fix/notch.swift replaced it.
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 #include <stdlib.h>

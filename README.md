@@ -39,6 +39,14 @@ Runs the Windows Steam version of Age of Mythology: Retold on an Apple Silicon M
 
 The game window usually takes 10 to 40 seconds to show up. Everything is installed in `~/Games/Retold`. If setup stops halfway, run it again; it skips what is already done.
 
+## Updating
+
+Quit the game, then run this in the folder you downloaded. It keeps your game and Steam sign-in and only replaces our launcher and fixes. (If you used the ZIP, download it again and run `./setup.sh` in the new folder.)
+
+```bash
+git pull && ./setup.sh
+```
+
 ## If something goes wrong
 
 | Problem | Try |
@@ -54,7 +62,7 @@ Logs: `~/Games/Retold/launcher.log` (what the launcher did) and `~/Games/Retold/
 
 ## Known problems
 
-- On a MacBook with a camera notch, the top strip of the game sits under the notch. Our attempts to fix this failed.
+- On a MacBook with a camera notch, the screen switches to a slightly shorter size while the game runs, so nothing hides behind the camera. Other windows may shift a little. To turn this off, run `touch ~/Games/Retold/keep-notch`.
 - A game or Steam update could break this at any time.
 - Online sign-in works, but nobody supports this setup officially, so online play is at your own risk.
 
@@ -75,7 +83,8 @@ Quit the game, then move `~/Games/Retold` and `~/Applications/Age of Mythology R
 | `fix/rosetta_nx_fix.c` | The fix that keeps the game from crashing or closing itself |
 | `fix/front.swift` | Brings the game window to the front |
 | `scripts/` | Makes the app and its icon |
-| `experiments/notch_fix.m` | The failed notch fix. Not used |
+| `fix/notch.swift` | Keeps the game below the MacBook camera notch |
+| `experiments/notch_fix.m` | An earlier notch fix that didn't work out. Not used |
 | `docs/how-it-works.md` | How it works and how we got there |
 
 ## Credits

@@ -18,6 +18,8 @@
 #      vendor/device the renderer reports (see gpu_sync), so the game shows no GPU warning.
 #   5. If no game process shows up, an alert explains what happened and where the logs are.
 #   6. When the game exits, Steam and Wine are shut down so the next start is clean.
+#   7. On a MacBook with a camera notch, the screen is switched to the mode that starts below the
+#      notch while the game runs (fix/notch). To turn that off: touch ~/Games/Retold/keep-notch
 
 ROOT="${0:A:h}"                           # the folder this script is in (setup.sh puts it in ~/Games/Retold)
 ENGINE="$ROOT/engine"                     # Sikarugir Wine 11 engine + Apple D3DMetal 4 (both from Sikarugir's free releases)
@@ -139,11 +141,26 @@ front() {
   exec env -u DYLD_INSERT_LIBRARIES -u DYLD_FALLBACK_LIBRARY_PATH "$ROOT/fix/front" --root "$ROOT" "$@" </dev/null >>"$LLOG" 2>&1
 }
 
+# Screen mode below the camera notch while the game runs (see fix/notch.swift). It must be set before
+# Wine starts, so that Wine and the game only ever see that size. The helper ends with this watcher,
+# and macOS then puts the old mode back.
+NOTCH_PID=
+notch_on() {
+  [[ -x "$ROOT/fix/notch" && ! -e "$ROOT/keep-notch" ]] || return 0
+  # one left from the previous game still holds the screen: let macOS put it back first
+  pkill -f "$ROOT/fix/notch --watch" 2>/dev/null && sleep 2
+  env -u DYLD_INSERT_LIBRARIES -u DYLD_FALLBACK_LIBRARY_PATH "$ROOT/fix/notch" --watch $$ </dev/null >>"$LLOG" 2>&1 &
+  NOTCH_PID=$!
+  sleep 2
+}
+notch_off() { [[ -n "$NOTCH_PID" ]] && kill $NOTCH_PID 2>/dev/null; NOTCH_PID=; return 0 }
+
 # Runs detached from the app: start, watch, report, clean up afterwards.
 supervise() {
-  trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+  trap 'rmdir "$LOCK" 2>/dev/null; notch_off' EXIT
   local started=$SECONDS gp sp i
   stop_all
+  notch_on
   say_log "starting Steam with -applaunch $APPID"
   notify "Starting Steam and the game. This takes about half a minute."
   start_steam "${STEAM_FLAGS[@]}" -applaunch $APPID
@@ -179,6 +196,7 @@ supervise() {
   # wait for the game to end, then shut the bottle down so the next start is clean
   while kill -0 $gp 2>/dev/null; do sleep 2; done
   local ran=$(( SECONDS - started ))
+  notch_off
   say_log "game exited after $ran s"
   if (( ran < 90 )); then
     alert "The game closed ${ran} s after starting." "Game log: $MYTHLOG"
