@@ -30,6 +30,12 @@
 
 Two earlier attempts failed. Making Wine report a shorter screen put mouse clicks 40 points off. Asking macOS to fit the game below the camera (`experiments/notch_fix.m`) was dropped because the game kept closing, although that may really have been problem 2.
 
+**8. Steam's window was black on some Macs.** Seen on an M4 Max with macOS 26.6.2, but not on the M5 Pro with macOS 27. Steam's pages loaded, but nothing was drawn. Steam's browser (`steamwebhelper.exe`) uses a separate graphics process, and it seems that process could not draw into Steam's window there. Steam has no option to change that, so `fix/black-window/apply.sh` puts a small helper in place of `steamwebhelper.exe`. It starts the original, kept unmodified in `cef.real`, with `--in-process-gpu` added. The helper is padded to the original's size because Steam checks file sizes when it starts. `apply.sh undo` puts Steam's own file back.
+
+Steam's own options `-cef-disable-gpu-compositing`, `-cef-force-opaque-backgrounds` and `-cef-disable-occlusion` did not help.
+
+`steamwebhelper_wrap.exe` is built from `steamwebhelper_wrap.c`; the build command is at the top of `apply.sh`.
+
 ## Not solved, or not certain
 
 - **Stutter.** There was a regular stutter, about once a second. The run where it was gone had the library's frame timer switched on, so the launcher keeps it on (`NXFIX_FRAMES`, `NXFIX_STATS`, writing to `/dev/null`). Why that would help is unknown, and it may be a coincidence. D3DMetal 3.0 made no difference.
