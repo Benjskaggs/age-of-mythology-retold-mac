@@ -53,6 +53,7 @@ git pull && ./setup.sh
 |---|---|
 | The game won't start, or something is stuck | `~/Games/Retold/launch-retold.sh stop`, then open the app again |
 | Steam needs a sign-in, an update or a file check | `~/Games/Retold/launch-retold.sh steam` |
+| Steam's window is completely black | `~/Games/Retold/fix/black-window/apply.sh`, then `~/Games/Retold/launch-retold.sh steam`. Run it again if a Steam update brings the black window back |
 | "Steam Service Error" | `./setup.sh finish` in this folder |
 | You want to know what is running | `~/Games/Retold/launch-retold.sh status` |
 | The app has a plain icon | Open the game's page in Steam once, then run `~/Games/Retold/scripts/make-app.sh` |
@@ -82,6 +83,7 @@ Quit the game, then move `~/Games/Retold` and `~/Applications/Age of Mythology R
 | `launch-retold.sh` | Starts Steam and the game with the right settings, and cleans up afterwards |
 | `fix/rosetta_nx_fix.c` | The fix that keeps the game from crashing or closing itself |
 | `fix/front.swift` | Brings the game window to the front |
+| `fix/black-window/` | Optional fix for Macs where Steam's window stays black |
 | `scripts/` | Makes the app and its icon |
 | `fix/notch.swift` | Keeps the game below the MacBook camera notch |
 | `experiments/notch_fix.m` | An earlier notch fix that didn't work out. Not used |

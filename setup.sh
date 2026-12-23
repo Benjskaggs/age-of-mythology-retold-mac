@@ -87,6 +87,8 @@ install_fixes() {
   step "Building the fixes and copying the launcher"
   mkdir -p "$ROOT/fix" "$ROOT/scripts"
   cp "$REPO/fix/rosetta_nx_fix.c" "$REPO/fix/front.swift" "$REPO/fix/notch.swift" "$ROOT/fix/"
+  mkdir -p "$ROOT/fix/black-window"
+  cp "$REPO/fix/black-window/"* "$ROOT/fix/black-window/"   # only copied; see "black window" in the README
   cp "$REPO/scripts/make-app.sh" "$REPO/scripts/make_icon.swift" "$ROOT/scripts/"
   clang -arch x86_64 -O2 -dynamiclib -o "$ROOT/fix/rosetta_nx_fix.dylib" "$ROOT/fix/rosetta_nx_fix.c" -lobjc
   codesign --force -s - "$ROOT/fix/rosetta_nx_fix.dylib" 2>/dev/null
