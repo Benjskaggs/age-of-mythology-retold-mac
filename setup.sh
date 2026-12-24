@@ -86,12 +86,13 @@ install_engine() {
 install_fixes() {
   step "Building the fixes and copying the launcher"
   mkdir -p "$ROOT/fix" "$ROOT/scripts"
-  cp "$REPO/fix/rosetta_nx_fix.c" "$REPO/fix/front.swift" "$REPO/fix/notch.swift" "$ROOT/fix/"
+  cp "$REPO/fix/rosetta_nx_fix.c" "$REPO/fix/front.swift" "$REPO/fix/notch.swift" "$REPO/fix/app.swift" "$REPO/fix/one_icon.m" "$ROOT/fix/"
   mkdir -p "$ROOT/fix/black-window"
   cp "$REPO/fix/black-window/"* "$ROOT/fix/black-window/"   # only copied; see "black window" in the README
   cp "$REPO/scripts/make-app.sh" "$REPO/scripts/make_icon.swift" "$ROOT/scripts/"
   clang -arch x86_64 -O2 -dynamiclib -o "$ROOT/fix/rosetta_nx_fix.dylib" "$ROOT/fix/rosetta_nx_fix.c" -lobjc
-  codesign --force -s - "$ROOT/fix/rosetta_nx_fix.dylib" 2>/dev/null
+  clang -arch x86_64 -O2 -fobjc-arc -dynamiclib -o "$ROOT/fix/one_icon.dylib" "$ROOT/fix/one_icon.m"
+  codesign --force -s - "$ROOT/fix/rosetta_nx_fix.dylib" "$ROOT/fix/one_icon.dylib" 2>/dev/null
   swiftc -O -o "$ROOT/fix/front" "$ROOT/fix/front.swift"
   swiftc -O -o "$ROOT/fix/notch" "$ROOT/fix/notch.swift"
   if [[ -f "$ROOT/launch-retold.sh" ]] && ! cmp -s "$REPO/launch-retold.sh" "$ROOT/launch-retold.sh"; then

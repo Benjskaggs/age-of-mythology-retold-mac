@@ -56,7 +56,9 @@ git pull && ./setup.sh
 | Steam's window is completely black | `~/Games/Retold/fix/black-window/apply.sh`, then `~/Games/Retold/launch-retold.sh steam`. Run it again if a Steam update brings the black window back |
 | "Steam Service Error" | `./setup.sh finish` in this folder |
 | You want to know what is running | `~/Games/Retold/launch-retold.sh status` |
-| The app has a plain icon | Open the game's page in Steam once, then run `~/Games/Retold/scripts/make-app.sh` |
+| The app has a plain icon | Run `~/Games/Retold/scripts/make-app.sh` once the game is installed |
+| A second Dock icon named "wine" stays after you quit | It was pinned by an older version. Right-click it, then Options, Remove from Dock |
+| "Unknown GPU vendor" message at startup | It shows up now and then and is only a warning. Click OK, or quit and open the app again |
 | Regular small stutters | Try turning VSync on in the game's video settings |
 
 Logs: `~/Games/Retold/launcher.log` (what the launcher did) and `~/Games/Retold/last-run.log` (Wine and Steam).
@@ -82,7 +84,9 @@ Quit the game, then move `~/Games/Retold` and `~/Applications/Age of Mythology R
 | `setup.sh` | Downloads and installs everything |
 | `launch-retold.sh` | Starts Steam and the game with the right settings, and cleans up afterwards |
 | `fix/rosetta_nx_fix.c` | The fix that keeps the game from crashing or closing itself |
-| `fix/front.swift` | Brings the game window to the front |
+| `fix/app.swift` | The app itself: starts the game and is its one Dock icon |
+| `fix/one_icon.m` | Keeps the game from adding a second Dock icon |
+| `fix/front.swift` | Brings the game window to the front when you start it from Terminal |
 | `fix/black-window/` | Optional fix for Macs where Steam's window stays black |
 | `scripts/` | Makes the app and its icon |
 | `fix/notch.swift` | Keeps the game below the MacBook camera notch |

@@ -22,7 +22,7 @@
 
 **4. Opening the app did nothing.** A second `-applaunch` to a Steam that is already running is ignored, and leftover Wine processes block the next start. So the launcher stops everything first, starts Steam and the game fresh, and shuts them down after you quit.
 
-**5. The game opened behind other windows.** macOS only lets the active app pass focus to another one. `fix/front.swift` waits for the game window and hands focus over.
+**5. The game opened behind other windows.** macOS only lets the active app pass focus to another one. The app (`fix/app.swift`) waits for the game window and hands focus over. `fix/front.swift` does the same when `launch-retold.sh` is run from Terminal.
 
 **6. Steam Service Error.** Steam's background service has to be registered in the bottle once: `steamservice.exe /install`. `setup.sh` does that.
 
@@ -36,8 +36,11 @@ Steam's own options `-cef-disable-gpu-compositing`, `-cef-force-opaque-backgroun
 
 `steamwebhelper_wrap.exe` is built from `steamwebhelper_wrap.c`; the build command is at the top of `apply.sh`.
 
+**9. Two Dock icons.** To macOS, the launcher app and the game (which runs inside Wine) are different programs, so each had its own icon. `fix/one_icon.m` is loaded into Wine and makes the game an "accessory" app, which has windows but no Dock icon. The launcher app stays open in its place: clicking it goes to the game, Quit is passed on to the game, and it closes when the game does. Only the game is changed this way, and only when it is started from the app. The app's picture is made on your Mac from the icon inside the installed game.
+
 ## Not solved, or not certain
 
+- **"Unknown GPU vendor" message.** Fix 3 usually prevents it, but now and then the game reads the registry just after Wine has put the Apple IDs back. The game still runs.
 - **Stutter.** There was a regular stutter, about once a second. The run where it was gone had the library's frame timer switched on, so the launcher keeps it on (`NXFIX_FRAMES`, `NXFIX_STATS`, writing to `/dev/null`). Why that would help is unknown, and it may be a coincidence. D3DMetal 3.0 made no difference.
 
 ## Tried and dropped
@@ -54,7 +57,15 @@ clang -arch x86_64 -O2 -dynamiclib -o rosetta_nx_fix.dylib fix/rosetta_nx_fix.c 
 ```
 
 ```bash
+clang -arch x86_64 -O2 -fobjc-arc -dynamiclib -o one_icon.dylib fix/one_icon.m
+```
+
+```bash
 swiftc -O -o front fix/front.swift
+```
+
+```bash
+swiftc -O -o notch fix/notch.swift
 ```
 
 For troubleshooting, set `NXFIX_DEBUG=1`, or `NXFIX_FRAMES` / `NXFIX_STATS` to a file path, before running `launch-retold.sh`.

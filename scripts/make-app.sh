@@ -1,15 +1,17 @@
 #!/bin/zsh
 # Makes "Age of Mythology Retold.app" in ~/Applications (or $RETOLD_APPS): a small app that runs the launcher.
-# The icon is drawn on this Mac from the artwork Steam has already saved; without it the app gets a plain icon.
+# The icon is made on this Mac from the installed game's own icon; without the game the app gets a plain icon.
 set -e
 ROOT="${0:A:h:h}"
 APP="${RETOLD_APPS:-$HOME/Applications}/Age of Mythology Retold.app"
-ART="$ROOT/bottle/drive_c/Program Files (x86)/Steam/appcache/librarycache/1934680"
+GAME="$ROOT/bottle/drive_c/Program Files (x86)/Steam/steamapps/common/Age of Mythology Retold/AoMRT_s.exe"
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-print -r -- "#!/bin/zsh
-exec ${(q)ROOT}/launch-retold.sh \"\$@\"" > "$APP/Contents/MacOS/Retold"
-chmod +x "$APP/Contents/MacOS/Retold"
+# keep the id of an app that is already there, so an icon kept in the Dock still belongs to it
+id=$(plutil -extract CFBundleIdentifier raw "$APP/Contents/Info.plist" 2>/dev/null) || id=local.retold-launcher
+# build next to the old one and swap, so a copy that is in use is not overwritten
+swiftc -O -o "$APP/Contents/MacOS/Retold.new" "$ROOT/fix/app.swift"
+mv -f "$APP/Contents/MacOS/Retold.new" "$APP/Contents/MacOS/Retold"
 
 cat > "$APP/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -22,15 +24,14 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>CFBundleIdentifier</key><string>local.retold-launcher</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0</string>
-<key>LSUIElement</key><true/>
 </dict></plist>
 P
+plutil -replace CFBundleIdentifier -string "$id" "$APP/Contents/Info.plist"
+plutil -insert RetoldRoot -string "$ROOT" "$APP/Contents/Info.plist"
 
-hero=$(find "$ART" -name library_hero.jpg 2>/dev/null | head -1)
-logo=$(find "$ART" -name logo.png 2>/dev/null | head -1)
-if [[ -n "$hero" && -n "$logo" ]]; then
+if [[ -f "$GAME" ]]; then
   t=$(mktemp -d); mkdir "$t/AppIcon.iconset"
-  if swift "$ROOT/scripts/make_icon.swift" "$hero" "$logo" "$t/icon.png"; then
+  if swift "$ROOT/scripts/make_icon.swift" "$GAME" "$t/icon.png"; then
     for s in 16 32 128 256 512; do
       sips -z $s $s "$t/icon.png" --out "$t/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
       sips -z $((s*2)) $((s*2)) "$t/icon.png" --out "$t/AppIcon.iconset/icon_${s}x${s}@2x.png" >/dev/null
@@ -39,7 +40,8 @@ if [[ -n "$hero" && -n "$logo" ]]; then
   fi
   rm -rf "$t"
 else
-  print "No Steam artwork found yet, so the app has a plain icon. Open the game's page in Steam once, then run $0 again."
+  print "The game is not installed yet, so the app has a plain icon. Run $0 again after installing it."
 fi
 codesign --force -s - "$APP"
+touch "$APP"
 print "Made $APP"

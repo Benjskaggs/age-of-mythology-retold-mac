@@ -36,6 +36,8 @@ export CX_ROOT="$ENGINE/wine"
 # fix/rosetta_nx_fix.dylib strips it for every file open (see fix/rosetta_nx_fix.c). Without the
 # second part the signature check fails and the game exits by itself after 2-3 minutes (code 200).
 export DYLD_INSERT_LIBRARIES="${RETOLD_DYLIB:-$ROOT/fix/rosetta_nx_fix.dylib}"
+# Started from the app: the app stands in the Dock for the game, so the game needs no icon of its own
+[[ -n "$RETOLD_ONE_ICON" && -f "$ROOT/fix/one_icon.dylib" ]] && DYLD_INSERT_LIBRARIES+=":$ROOT/fix/one_icon.dylib"
 # Frame pacing: the run that was free of a ~1 s stutter wave was the one with the dylib's
 # diagnostics switched on (cause not proven, see docs/how-it-works.md): NXFIX_FRAMES times every CAMetalLayer nextDrawable and puts a
 # presented-handler on each drawable; NXFIX_STATS counts the copy-protection SIGILL traps. Keep both
@@ -209,6 +211,7 @@ supervise() {
 
 case "$1" in
   stop)
+    pkill -f "$ROOT/launch-retold.sh _supervise" 2>/dev/null   # its watcher would report this as a failed start
     stop_all; rmdir "$LOCK" 2>/dev/null
     exit 0 ;;
   status)
